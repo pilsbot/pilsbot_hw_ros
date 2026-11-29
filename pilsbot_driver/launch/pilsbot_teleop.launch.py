@@ -61,6 +61,10 @@ def generate_launch_description():
         'cameras', default_value='true', choices=['true', 'false'],
         description='false leaves the Gazebo camera sensors out (see pilsbot.launch.py).'))
 
+    declared_launch_args.append(DeclareLaunchArgument(
+        'color_camera_rate', default_value='30', choices=['15', '30'],
+        description='Update rate [Hz] of the Gazebo colour cameras (see pilsbot.launch.py).'))
+
     included_pilsbot_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([ThisLaunchFileDir(), '/pilsbot.launch.py']),
         launch_arguments={
@@ -72,6 +76,7 @@ def generate_launch_description():
         "hardware" : LaunchConfiguration('hardware'),
         "use_sim_time" : LaunchConfiguration('use_sim_time'),
         "cameras" : LaunchConfiguration('cameras'),
+        "color_camera_rate" : LaunchConfiguration('color_camera_rate'),
         }.items()
     )
 

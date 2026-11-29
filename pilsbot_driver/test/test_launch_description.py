@@ -228,6 +228,21 @@ def test_cameras_false_reaches_xacro(hardware):
     assert xacro_arguments(context, actions)['cameras'] == 'false'
 
 
+# --- color_camera_rate -------------------------------------------------------
+
+@pytest.mark.parametrize('hardware', ['real', 'gazebo'])
+def test_color_camera_rate_defaults_to_the_robots_30_in_xacro(hardware):
+    context, actions = expand('pilsbot.launch.py', hardware=hardware)
+
+    assert xacro_arguments(context, actions)['color_camera_rate'] == '30'
+
+
+def test_color_camera_rate_15_reaches_xacro():
+    context, actions = expand('pilsbot.launch.py', hardware='gazebo', color_camera_rate='15')
+
+    assert xacro_arguments(context, actions)['color_camera_rate'] == '15'
+
+
 # --- invalid values ----------------------------------------------------------
 
 @pytest.mark.parametrize('launch_file', ['pilsbot.launch.py', 'pilsbot_teleop.launch.py'])
@@ -248,6 +263,13 @@ def test_an_unknown_use_sim_time_fails_the_launch(launch_file):
 def test_an_unknown_cameras_fails_the_launch(launch_file):
     with pytest.raises(RuntimeError, match='"cameras".*true.*false'):
         expand(launch_file, cameras='yes')
+
+
+@pytest.mark.parametrize('launch_file', ['pilsbot.launch.py', 'pilsbot_teleop.launch.py'])
+@pytest.mark.parametrize('value', ['20', '15.0', 'fast'])
+def test_an_unknown_color_camera_rate_fails_the_launch(launch_file, value):
+    with pytest.raises(RuntimeError, match='"color_camera_rate".*15.*30'):
+        expand(launch_file, color_camera_rate=value)
 
 
 # --- pass-through and teleop -------------------------------------------------
@@ -282,6 +304,16 @@ def test_pilsbot_teleop_passes_cameras_to_the_driver_launch_only(arguments, expe
     includes = include_arguments(context, actions)
     assert includes['pilsbot.launch.py']['cameras'] == expected
     assert 'cameras' not in includes['teleop.launch.py']
+
+
+@pytest.mark.parametrize('arguments, expected',
+                         [({}, '30'), ({'color_camera_rate': '15'}, '15')])
+def test_pilsbot_teleop_passes_color_camera_rate_to_the_driver_launch_only(arguments, expected):
+    context, actions = expand('pilsbot_teleop.launch.py', **arguments)
+
+    includes = include_arguments(context, actions)
+    assert includes['pilsbot.launch.py']['color_camera_rate'] == expected
+    assert 'color_camera_rate' not in includes['teleop.launch.py']
 
 
 @pytest.mark.parametrize('use_sim_time, expected', [('true', True), ('false', False)])
