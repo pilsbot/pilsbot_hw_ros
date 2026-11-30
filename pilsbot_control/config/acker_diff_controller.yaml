@@ -14,7 +14,13 @@ pilsbot_velocity_controller:
     right_wheel_names : ['front_wheel_right_joint']
     steering_axle_name : 'steering_axle_joint'
     pose_covariance_diagonal : [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]
-    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]
+    # /odom twist variances [vx, vy, vz, roll, pitch, yaw rate] for the
+    # localisation EKF (it fuses vx, vy = 0 as the nonholonomic constraint,
+    # and the yaw rate). Sim-measured against Gazebo ground truth in the M3
+    # spike (pilsbot/pilsbot_simulation#19): sigma 0.02 m/s vx, 0.01 m/s vy,
+    # 0.01 rad/s yaw rate (worst rms with margin). Re-measure at the robot
+    # test: the real robot slips more (pilsbot/pilsbot_hw_ros#22).
+    twist_covariance_diagonal: [4.0e-4, 1.0e-4, 1000000.0, 1000000.0, 1000000.0, 1.0e-4]
 
     # wheel_separation, wheel_radius and wheel_base_distance come from the
     # robot profile (pilsbot_description/profiles), passed in by
