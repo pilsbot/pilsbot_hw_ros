@@ -75,6 +75,12 @@ def generate_launch_description():
         description='false leaves the Gazebo camera sensors out of the description '
                     '(nothing is rendered). No effect with hardware:=real.'))
 
+    declared_launch_args.append(DeclareLaunchArgument(
+        'color_camera_rate', default_value='30', choices=['15', '30'],
+        description='Update rate [Hz] of the Gazebo colour cameras (OAK colour, CSI). '
+                    '30 is the robot\'s; 15 renders them with the mono and depth cameras, '
+                    'which makes the sim faster. No effect with hardware:=real.'))
+
     return LaunchDescription(declared_launch_args + [OpaqueFunction(function=launch_setup)])
 
 
@@ -87,6 +93,7 @@ def launch_setup(context):
     hardware = LaunchConfiguration('hardware').perform(context)
     use_sim_time = LaunchConfiguration('use_sim_time').perform(context) == 'true'
     cameras = LaunchConfiguration('cameras').perform(context)
+    color_camera_rate = LaunchConfiguration('color_camera_rate').perform(context)
 
     # The controller's geometry comes from the robot profile, use_sim_time from
     # the launch argument. A params file (not a dict) reaches the controllers'
@@ -126,6 +133,8 @@ def launch_setup(context):
             f"robot_profile:={robot_profile.path}",
             " ",
             f"cameras:={cameras}",
+            " ",
+            f"color_camera_rate:={color_camera_rate}",
         ]
     )
 
