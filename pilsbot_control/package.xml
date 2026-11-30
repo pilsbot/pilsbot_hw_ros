@@ -16,6 +16,10 @@
   <depend>diff_drive_controller</depend>
   <depend>joint_state_broadcaster</depend>
 
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>python3-yaml</test_depend>
+
   <export>
     <build_type>ament_cmake</build_type>
   </export>
