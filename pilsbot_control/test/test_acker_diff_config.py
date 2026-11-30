@@ -11,7 +11,7 @@ IGNORED = 1e6  # variance of a dimension the EKF must not trust
 
 # Measured in the M3 spike against Gazebo ground truth
 # (pilsbot/pilsbot_simulation#19): sigma 0.02 m/s vx, 0.01 m/s vy,
-# 0.01 rad/s yaw rate. Re-measured at the robot test.
+# 0.01 rad/s yaw rate. Re-measure at the robot test.
 SIM_MEASURED_TWIST = [4.0e-4, 1.0e-4, IGNORED, IGNORED, IGNORED, 1.0e-4]
 
 
@@ -40,5 +40,8 @@ def test_twist_covariance_names_its_source():
     lines = CONFIG.read_text().splitlines()
     index = next(i for i, line in enumerate(lines)
                  if line.strip().startswith('twist_covariance_diagonal'))
-    comment = ' '.join(line for line in lines[max(0, index - 6):index + 1]).lower()
+    start = index
+    while start > 0 and lines[start - 1].strip().startswith('#'):
+        start -= 1
+    comment = ' '.join(lines[start:index]).lower()
     assert 'sim-measured' in comment and 're-measure' in comment
